@@ -1,0 +1,7 @@
+target/
+data/*
+!data/regions-national-structured.txt
+*.part
+*.log
+.idea/
+.vscode/
