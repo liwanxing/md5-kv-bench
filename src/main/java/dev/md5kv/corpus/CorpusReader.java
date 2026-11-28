@@ -10,6 +10,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HexFormat;
 
+/**
+ * 统一读取两种语料，load 与 read 共用。BINARY 按 34 B 定长切分并拒绝末尾不完整记录；
+ * CSV 校验"18 位身份证,32 位小写 MD5 Hex"，并把 Hex 解码回 16 字节原始 MD5，
+ * 使两种格式对上层输出完全一致（id=18 B，md5=16 B）。
+ */
 public final class CorpusReader implements AutoCloseable {
     private final CorpusFormat format;
     private final InputStream binaryInput;

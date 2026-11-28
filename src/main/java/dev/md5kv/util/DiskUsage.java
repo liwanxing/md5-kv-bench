@@ -9,6 +9,10 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.stream.Stream;
 
+/**
+ * 递归统计目录的文件数与逻辑字节数，并按 SST/MANIFEST/OPTIONS/LOG/CURRENT 等 RocksDB 文件类型归类。
+ * 注意是逻辑大小，不等于文件系统分配大小（NTFS 簇等会有额外开销）。
+ */
 public final class DiskUsage {
     private DiskUsage() {
     }

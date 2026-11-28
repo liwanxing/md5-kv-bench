@@ -29,6 +29,16 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.stream.Stream;
 
+/**
+ * load：把语料写入 RocksDB 并报告磁盘占用。KV 布局为 key=16 B 原始 MD5、value=18 B 身份证，
+ * 模拟"用 MD5 反查身份证"的真实场景；MD5 定长且分布随机、基本压不动，决定了容量下限。
+ *
+ * <p>写入路径：CorpusReader → WriteBatch 批量 put → flush → 可选全量 CompactRange → 抽样 get 校验。
+ * MIXED 压缩 = 普通层 LZ4、最底层 ZSTD（上层求快、底层求压缩率）。
+ *
+ * <p>口径注意：--disable-wal 只适用于可整体重建的 bulk-load 实验，会牺牲崩溃恢复；
+ * --compact 会产生额外临时空间，最终目录大小与 DiskMeter 采样峰值应分开记录。
+ */
 @Command(name = "load", mixinStandardHelpOptions = true, description = "将语料加载到 RocksDB（key=原始 MD5，value=身份证）")
 public final class LoadCommand implements Callable<Integer> {
     public enum Compression {NONE, SNAPPY, LZ4, ZSTD, MIXED}

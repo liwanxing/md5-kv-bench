@@ -8,6 +8,10 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * 构建期目录大小采样：后台守护线程按固定间隔测量并记录峰值，close 时再补测一次。
+ * 峰值是"采样口径"，可能漏掉极短的瞬时峰值，不等于文件系统级硬上限。
+ */
 public final class DiskMeter implements AutoCloseable {
     private final Path root;
     private final long intervalMillis;

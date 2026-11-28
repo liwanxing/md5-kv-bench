@@ -19,6 +19,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.Callable;
 
+/**
+ * read：随机点查基准，输出 QPS 与 p50/p95/p99，并在查询中校验命中/未命中是否符合预期。
+ *
+ * <p>口径限制（重要）：这是独立进程内、带预热的热缓存测试，不等于清操作系统页缓存后的冷读；
+ * 查询 key 取语料最前面的 N 条，而非全量随机抽样。库远大于内存时，本结果会偏乐观。
+ */
 @Command(name = "read", mixinStandardHelpOptions = true, description = "RocksDB 随机点查基准（进程内热缓存口径）")
 public final class ReadCommand implements Callable<Integer> {
     @Option(names = "--db", required = true, description = "已加载的 RocksDB 目录")
@@ -114,6 +120,7 @@ public final class ReadCommand implements Callable<Integer> {
     private record Query(byte[] key, boolean expectMiss) {
     }
 
+    // 构造"一定不存在"的未命中 key：翻转首字节最低位，改动最小且分布与真实 key 一致
     private static byte[] negativeKey(byte[] original) {
         byte[] key = original.clone();
         key[0] ^= 1;

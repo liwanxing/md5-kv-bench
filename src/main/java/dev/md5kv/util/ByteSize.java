@@ -4,6 +4,10 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 字节数解析与格式化。十进制 KB/MB/GB/TB 按 1000 进制，二进制 KiB/MiB/GiB/TiB 按 1024 进制，
+ * 二者不可混用（5GB ≠ 5GiB），--target-size 的换算依赖这一区分。
+ */
 public final class ByteSize {
     private static final Pattern PATTERN = Pattern.compile("(?i)^\\s*(\\d+)\\s*(B|KB|KIB|MB|MIB|GB|GIB|TB|TIB)?\\s*$");
 

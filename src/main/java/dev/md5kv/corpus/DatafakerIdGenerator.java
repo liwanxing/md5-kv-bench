@@ -5,6 +5,10 @@ import net.datafaker.Faker;
 import java.util.Locale;
 import java.util.Random;
 
+/**
+ * DATAFAKER 随机生成器：同种子可重放，但不保证唯一（capacity 视为无限）。
+ * 只适合功能验证和随机分布对照；精确的唯一 key 容量与压缩对比请用 ZHENGZHOU 确定性模式。
+ */
 public final class DatafakerIdGenerator implements IdGenerator {
     private final Faker faker;
 

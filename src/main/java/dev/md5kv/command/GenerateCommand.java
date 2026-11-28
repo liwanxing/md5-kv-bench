@@ -27,8 +27,21 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.Callable;
 
+/**
+ * generate：生成"身份证 + 其 MD5"语料，并同步产出 .meta.properties 元数据与 SHA-256。
+ *
+ * <p>设计要点：
+ * <ul>
+ *   <li>定长记录（见 {@link CorpusFormat}），--target-size 可精确换算条数。</li>
+ *   <li>全程流式写出（8 MiB 缓冲），生成 5 GiB 也不会把数据装进内存。</li>
+ *   <li>先写 .part，成功后改名为正式文件，失败则删除 .part，避免留下半截语料。</li>
+ *   <li>写出时经 DigestOutputStream 顺带算 SHA-256，用于确认文件未损坏/被改动。</li>
+ * </ul>
+ */
 @Command(name = "generate", mixinStandardHelpOptions = true, description = "生成虚构身份证和 MD5 语料")
 public final class GenerateCommand implements Callable<Integer> {
+    // 默认 14 个郑州地区码。地区码越单一，身份证前缀重复度越高、压缩率越"好看"；
+    // 要模拟全国分布、让压缩率接近真实，用 --regions-file 换成全国结构地区码（常配合 --interleave）。
     private static final List<String> ZHENGZHOU_REGIONS = List.of(
             "410100", "410101", "410102", "410103", "410104", "410105", "410106",
             "410108", "410122", "410181", "410182", "410183", "410184", "410185"
