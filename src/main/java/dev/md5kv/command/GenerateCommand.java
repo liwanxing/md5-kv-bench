@@ -40,11 +40,16 @@ import java.util.concurrent.Callable;
  */
 @Command(name = "generate", mixinStandardHelpOptions = true, description = "生成虚构身份证和 MD5 语料")
 public final class GenerateCommand implements Callable<Integer> {
-    // 默认 14 个郑州地区码。地区码越单一，身份证前缀重复度越高、压缩率越"好看"；
-    // 要模拟全国分布、让压缩率接近真实，用 --regions-file 换成全国结构地区码（常配合 --interleave）。
+    // 默认地区码：郑州市下属 12 个县级码，取自民政部国家地名信息库截至 2025-12-31 的数据
+    // （与 data/regions-national-official-2025.txt 一致，不含 410100 市级码和 410101 市辖区占位码）。
+    // 地区码越单一，身份证前缀重复度越高、压缩率越"好看"；
+    // 要模拟全国分布、让压缩率接近真实，用 --regions-file 换成全国官方地区码（常配合 --interleave）。
+    // 2026-11-30 之前这里的默认值是 14 个码，多出 410100 和 410101；旧的 zhengzhou-* 语料是按那 14 个生成的，
+    // 复现它们时必须显式传
+    // --regions 410100,410101,410102,410103,410104,410105,410106,410108,410122,410181,410182,410183,410184,410185
     private static final List<String> ZHENGZHOU_REGIONS = List.of(
-            "410100", "410101", "410102", "410103", "410104", "410105", "410106",
-            "410108", "410122", "410181", "410182", "410183", "410184", "410185"
+            "410102", "410103", "410104", "410105", "410106", "410108",
+            "410122", "410181", "410182", "410183", "410184", "410185"
     );
 
     public enum GeneratorKind {ZHENGZHOU, DATAFAKER}

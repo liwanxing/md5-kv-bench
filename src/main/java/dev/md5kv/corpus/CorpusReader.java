@@ -38,6 +38,33 @@ public final class CorpusReader implements AutoCloseable {
         return format == CorpusFormat.BINARY ? readBinary() : readCsv();
     }
 
+    /**
+     * 批量读取（仅 BINARY）：往 buffer 里装满完整记录，返回条数；文件读完返回 -1。
+     * 不为每条记录分配对象，供 bulkload 这类要顺序扫完上百 GB 的场景使用。
+     */
+    public int readBlock(byte[] buffer) throws IOException {
+        if (format != CorpusFormat.BINARY) {
+            throw new IllegalStateException("readBlock 仅支持 BINARY 语料");
+        }
+        int recordSize = CorpusFormat.BINARY.bytesPerRecord();
+        int capacity = buffer.length / recordSize * recordSize;
+        int filled = 0;
+        while (filled < capacity) {
+            int read = binaryInput.read(buffer, filled, capacity - filled);
+            if (read < 0) {
+                break;
+            }
+            filled += read;
+        }
+        if (filled == 0) {
+            return -1;
+        }
+        if (filled % recordSize != 0) {
+            throw new EOFException("二进制语料末尾存在不完整记录: " + filled % recordSize + " 字节");
+        }
+        return filled / recordSize;
+    }
+
     private CorpusRecord readBinary() throws IOException {
         byte[] row = binaryInput.readNBytes(CorpusFormat.BINARY.bytesPerRecord());
         if (row.length == 0) {

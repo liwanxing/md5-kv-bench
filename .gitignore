@@ -1,6 +1,7 @@
 target/
 data/*
 !data/regions-national-structured.txt
+!data/regions-national-official-2025.txt
 *.part
 *.log
 .idea/
